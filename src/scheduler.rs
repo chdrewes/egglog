@@ -258,6 +258,20 @@ impl EGraph {
                 .run_rules(&query_rules, Some(&self.type_info))
                 .map_err(|e| Error::BackendError(e.to_string()))?;
 
+            // Step 2b (patched in mcc): maps each delayed match's values to their e-classes as they
+            // stand, since a rebuild never revisits a delayed match.
+            for (rule_id, _rule) in rules.iter() {
+                let rule_info = record.rule_info.get(rule_id).unwrap();
+                let tys: Vec<ColumnTy> =
+                    rule_info.free_vars.iter().map(|v| v.sort.column_ty(&self.backend)).collect();
+                if tys.is_empty() {
+                    continue;
+                }
+                for (i, v) in rule_info.matches.lock().unwrap().iter_mut().enumerate() {
+                    *v = self.backend.get_canon_repr(*v, tys[i % tys.len()]);
+                }
+            }
+
             // Step 3: let the scheduler decide which matches need to be kept
             self.backend
                 .with_execution_state(Some(&self.type_info), |state| {
