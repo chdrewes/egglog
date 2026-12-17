@@ -62,6 +62,11 @@ impl Match<'_> {
         let idx = self.vars.iter().position(|v| v.name == var).unwrap();
         self.values[idx]
     }
+
+    /// Returns the values this match binds to variables of the sort named `sort`.
+    pub fn values_of(&self, sort: &str) -> impl Iterator<Item = Value> {
+        self.vars.iter().zip(self.values).filter(move |(v, _)| v.sort.name() == sort).map(|(_, &x)| x)
+    }
 }
 
 impl Matches {
