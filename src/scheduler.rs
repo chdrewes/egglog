@@ -387,7 +387,7 @@ impl SchedulerRuleInfo {
         rule: &ResolvedCoreRule,
         name: &str,
     ) -> Result<SchedulerRuleInfo, Error> {
-        let free_vars = rule.head.get_free_vars().into_iter().collect::<Vec<_>>();
+        let free_vars = rule.body.get_vars().into_iter().collect::<Vec<_>>();
         let unit_type = egraph.backend.base_values().get_ty::<()>();
         let unit = egraph.backend.base_values().get(());
         let unit_entry = egraph.backend.base_value_constant(());
